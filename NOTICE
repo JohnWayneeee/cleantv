@@ -2,3 +2,9 @@ CleanTV is licensed under the MIT License (see LICENSE).
 
 The Onest font in skills/android-tv-setup/launcher/app/src/main/assets/fonts/
 is licensed separately under the SIL Open Font License 1.1 (see OFL.txt there).
+
+CleanTV builds on ideas and safety rules from CleanYourTV
+(https://github.com/Gathin23/cleanyourtv) by Gathin (MIT): the ADB debloat
+procedure with backup and one-command restore, and the Apple TV style launcher
+design. Picture and sound calibration, the guided question bank, the YouTube
+DPI bypass and the Claude Code skill format are CleanTV's own.

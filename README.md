@@ -127,6 +127,11 @@ Or with Claude Code plugins:
 /plugin install android-tv-setup@android-tv-setup
 ```
 
+**Works with any agent.** CleanTV is a standard [Agent Skill](https://agentskills.io). It works in any agent that reads skills; only the folder differs.
+
+- Claude Code: `~/.claude/skills/` or `.claude/skills/`
+- OpenAI Codex, Gemini CLI, Google Antigravity, Cursor/Grok Build, GitHub Copilot: `~/.agents/skills/` or `.agents/skills/`
+
 **2. Turn on debugging on the TV.** Settings → Device Preferences → About → press OK on "Build" 7 times.
 Back → Developer options → turn on "USB debugging" and "Network debugging" (if listed).
 
@@ -206,6 +211,10 @@ it ships. Two ways to help:
   <br><br>
   <img src="assets/bmc-qr.png" alt="Scan to buy me a coffee" width="160">
 </p>
+
+## Credits
+
+CleanTV builds on ideas and safety rules from [CleanYourTV](https://github.com/Gathin23/cleanyourtv) by Gathin (MIT): the ADB debloat procedure with backup and one-command restore, and the Apple TV style launcher design. Picture and sound calibration, the guided question bank, the YouTube DPI bypass and the Claude Code skill format are CleanTV's own.
 
 ## License
 
