@@ -207,6 +207,10 @@ it ships. Two ways to help:
   <img src="assets/bmc-qr.png" alt="Scan to buy me a coffee" width="160">
 </p>
 
+## Credits
+
+CleanTV builds on ideas and safety rules from [CleanYourTV](https://github.com/Gathin23/cleanyourtv) by Gathin (MIT): the ADB debloat procedure with backup and one-command restore, and the Apple TV style launcher design. Picture and sound calibration, the guided question bank, the YouTube DPI bypass and the Claude Code skill format are CleanTV's own.
+
 ## License
 
 MIT. Onest font: SIL Open Font License 1.1.
