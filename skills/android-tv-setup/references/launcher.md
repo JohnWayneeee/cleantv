@@ -43,7 +43,8 @@ bash <skill>/scripts/build-install.sh --prepare
 
 `build-install.sh` downloads
 `https://github.com/JohnWayneeee/cleantv/releases/latest/download/cleantv-launcher.apk`
-and installs it over ADB. It builds from source when `--from-source` is passed, when the work directory
+and installs it over ADB. CI publishes that asset on every merge to `main` by bumping the latest `v*` patch tag.
+It builds from source when `--from-source` is passed, when the work directory
 `config.xml` differs from the skill default, or when the download fails.
 
 ```sh

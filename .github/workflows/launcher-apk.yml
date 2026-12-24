@@ -8,11 +8,10 @@ on:
       - ".github/workflows/launcher-apk.yml"
   push:
     branches: [main]
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to publish (for example v0.3.0). Leave empty to build only."
+        description: "Release tag to publish (for example v0.3.0). Leave empty to bump the latest v* patch tag on main, or to build only on other refs."
         required: false
         type: string
 
@@ -33,6 +32,9 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -76,12 +78,94 @@ jobs:
             dist/cleantv-launcher.apk.sha256
           if-no-files-found: error
 
+      - name: Resolve release tag
+        id: release
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GIT_REF: ${{ github.ref }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+
+          is_semver_tag() {
+            [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          }
+
+          next_patch_tag() {
+            local latest
+            latest="$(git tag -l 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)"
+            if [ -z "$latest" ]; then
+              echo "v0.1.0"
+              return
+            fi
+            local ver="${latest#v}"
+            local major minor patch
+            IFS=. read -r major minor patch <<< "$ver"
+            echo "v${major}.${minor}.$((patch + 1))"
+          }
+
+          tag_points_at_head() {
+            local tag="$1"
+            git rev-parse -q --verify "refs/tags/${tag}" >/dev/null || return 1
+            [ "$(git rev-parse "refs/tags/${tag}^{commit}")" = "$(git rev-parse HEAD)" ]
+          }
+
+          publish=false
+          tag=""
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "${INPUT_TAG}" ]; then
+            if ! is_semver_tag "$INPUT_TAG"; then
+              echo "tag must look like v0.3.0, got: $INPUT_TAG" >&2
+              exit 1
+            fi
+            tag="$INPUT_TAG"
+            publish=true
+          elif [ "$GIT_REF" = "refs/heads/main" ]; then
+            existing="$(git tag --points-at HEAD | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)"
+            if [ -n "$existing" ]; then
+              tag="$existing"
+            else
+              tag="$(next_patch_tag)"
+            fi
+            publish=true
+          fi
+
+          if [ "$publish" = true ] && git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+            if ! tag_points_at_head "$tag"; then
+              echo "tag $tag already exists on another commit" >&2
+              exit 1
+            fi
+          fi
+
+          echo "publish=${publish}" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "publish=${publish} tag=${tag}"
+
+      - name: Create and push tag
+        if: steps.release.outputs.publish == 'true'
+        working-directory: .
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/${RELEASE_TAG}" >/dev/null; then
+            echo "tag $RELEASE_TAG already exists on this commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "$RELEASE_TAG"
+          git push origin "refs/tags/${RELEASE_TAG}"
+
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+        if: steps.release.outputs.publish == 'true'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           set -euo pipefail
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

@@ -146,7 +146,7 @@ the room is, what bothers you in the sound. All questions: [`references/question
 
 - Android SDK platform-tools (`adb`);
 - Python 3;
-- internet, to download the launcher APK from [GitHub Releases](https://github.com/JohnWayneeee/cleantv/releases/latest);
+- internet, to download the launcher APK from [GitHub Releases](https://github.com/JohnWayneeee/cleantv/releases/latest). Each merge to `main` publishes the next patch release with `cleantv-launcher.apk`;
 - to rebuild the launcher with a custom dock or DPI apps: Android SDK platform 35 and JDK 17+ (the JDK bundled with Android Studio works).
 
 The TV and the computer must be on the same network. If the computer runs a VPN, exclude your home subnet from the tunnel.

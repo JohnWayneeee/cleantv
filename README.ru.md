@@ -137,7 +137,7 @@ CleanTV отключает стоковый лаунчер и мастер на�
 
 - Android SDK platform-tools (`adb`);
 - Python 3;
-- интернет, чтобы скачать APK лаунчера из [GitHub Releases](https://github.com/JohnWayneeee/cleantv/releases/latest);
+- интернет, чтобы скачать APK лаунчера из [GitHub Releases](https://github.com/JohnWayneeee/cleantv/releases/latest). Каждый merge в `main` публикует следующий patch-релиз с `cleantv-launcher.apk`;
 - для пересборки лаунчера со своим доком или DPI-приложениями: Android SDK platform 35 и JDK 17+ (подойдёт JDK из Android Studio).
 
 ТВ и компьютер должны быть в одной сети. Если на компьютере VPN, исключите домашнюю подсеть из туннеля.
