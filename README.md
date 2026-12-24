@@ -112,9 +112,10 @@ Install the CleanTV skill for Claude Code from https://github.com/JohnWayneeee/c
 1. Clone the repository into a temporary folder: git clone --depth 1 https://github.com/JohnWayneeee/cleantv
 2. Copy skills/android-tv-setup to ~/.claude/skills/android-tv-setup
    (on Windows: %USERPROFILE%\.claude\skills\android-tv-setup). If the folder exists, ask me before replacing it.
-3. Check that adb (Android SDK platform-tools) and Python 3 are installed. The launcher also needs
-   JDK 17+ and Android SDK platform 35. If something is missing, tell me how to install it on my OS
-   and install it only after I agree.
+3. Check that adb (Android SDK platform-tools) and Python 3 are installed. The skill installs the
+   launcher from the latest GitHub Release. JDK 17+ and Android SDK platform 35 are needed only to
+   rebuild the launcher with a custom dock or DPI apps. If something is missing, tell me how to
+   install it on my OS and install it only after I agree.
 4. Delete the temporary folder.
 5. Show me that ~/.claude/skills/android-tv-setup/SKILL.md exists and remind me
    to restart Claude Code and say "Set up my TV".
@@ -145,7 +146,8 @@ the room is, what bothers you in the sound. All questions: [`references/question
 
 - Android SDK platform-tools (`adb`);
 - Python 3;
-- for the launcher: Android SDK platform 35 and JDK 17+ (the JDK bundled with Android Studio works).
+- internet, to download the launcher APK from [GitHub Releases](https://github.com/JohnWayneeee/cleantv/releases/latest);
+- to rebuild the launcher with a custom dock or DPI apps: Android SDK platform 35 and JDK 17+ (the JDK bundled with Android Studio works).
 
 The TV and the computer must be on the same network. If the computer runs a VPN, exclude your home subnet from the tunnel.
 </details>

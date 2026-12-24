@@ -1,0 +1,96 @@
+name: Launcher APK
+
+on:
+  pull_request:
+    paths:
+      - "skills/android-tv-setup/launcher/**"
+      - "skills/android-tv-setup/scripts/build-install.sh"
+      - ".github/workflows/launcher-apk.yml"
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (for example v0.3.0). Leave empty to build only."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: launcher-apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: skills/android-tv-setup/launcher
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # The legacy "tools" package was removed from the SDK repository.
+          packages: platform-tools
+
+      - name: Install SDK packages
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Prepare release asset
+        working-directory: .
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp skills/android-tv-setup/launcher/app/build/outputs/apk/debug/app-debug.apk dist/cleantv-launcher.apk
+          (cd dist && sha256sum cleantv-launcher.apk > cleantv-launcher.apk.sha256)
+          ls -l dist
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cleantv-launcher
+          path: |
+            dist/cleantv-launcher.apk
+            dist/cleantv-launcher.apk.sha256
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/cleantv-launcher.apk dist/cleantv-launcher.apk.sha256 \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" dist/cleantv-launcher.apk dist/cleantv-launcher.apk.sha256 \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$RELEASE_TAG" \
+              --target "$GITHUB_SHA" \
+              --generate-notes
+          fi

@@ -108,8 +108,9 @@ CleanTV отключает стоковый лаунчер и мастер на�
 1. Склонируй репозиторий во временную папку: git clone --depth 1 https://github.com/JohnWayneeee/cleantv
 2. Скопируй папку skills/android-tv-setup в ~/.claude/skills/android-tv-setup
    (на Windows: %USERPROFILE%\.claude\skills\android-tv-setup). Если папка уже есть, спроси меня, заменить ли её.
-3. Проверь, что на компьютере есть adb (Android SDK platform-tools) и Python 3. Для лаунчера ещё нужны
-   JDK 17+ и Android SDK platform 35. Если чего-то нет, скажи, как поставить это на моей ОС,
+3. Проверь, что на компьютере есть adb (Android SDK platform-tools) и Python 3. Скилл ставит лаунчер
+   из последнего релиза на GitHub. JDK 17+ и Android SDK platform 35 нужны только чтобы пересобрать
+   лаунчер со своим доком или DPI-приложениями. Если чего-то нет, скажи, как поставить это на моей ОС,
    и ставь только после моего согласия.
 4. Удали временную папку.
 5. Покажи, что файл ~/.claude/skills/android-tv-setup/SKILL.md на месте, и напомни мне
@@ -136,7 +137,8 @@ CleanTV отключает стоковый лаунчер и мастер на�
 
 - Android SDK platform-tools (`adb`);
 - Python 3;
-- для лаунчера: Android SDK platform 35 и JDK 17+ (подойдёт JDK из Android Studio).
+- интернет, чтобы скачать APK лаунчера из [GitHub Releases](https://github.com/JohnWayneeee/cleantv/releases/latest);
+- для пересборки лаунчера со своим доком или DPI-приложениями: Android SDK platform 35 и JDK 17+ (подойдёт JDK из Android Studio).
 
 ТВ и компьютер должны быть в одной сети. Если на компьютере VPN, исключите домашнюю подсеть из туннеля.
 </details>

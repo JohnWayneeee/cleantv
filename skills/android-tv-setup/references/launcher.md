@@ -15,13 +15,21 @@ tile is focused on return.
 - Sideloading: some China-market sets answer every install with `INSTALL_FAILED_VERIFICATION_FAILURE`, others
   refuse any package declaring `HOME` without the vendor's signature. If so, say plainly the launcher half is
   impossible here and stop retrying.
-- Requirements on the PC: Android SDK (platforms 35), JDK 17+ (Android Studio's `jbr` works), internet for the
-  first Gradle run.
+- Requirements on the PC: `adb`, Python 3, and internet to download the release APK. A local rebuild also needs
+  Android SDK (platforms 35), JDK 17+ (Android Studio's `jbr` works) and internet for the first Gradle run.
 
 ## 2. Configure
 
-Ask Q-L1 and Q-L2. `build-install.sh` copies the source into the work directory on first run; edit
-`launcher/app/src/main/res/values/config.xml` there:
+Ask Q-L1, Q-L2 and Q-L6. Find the Live TV package before installing. The published APK ships the default
+`config.xml`: 4 columns, dock YouTube / Netflix / Play Store / Play Movies, Live TV
+`com.mediatek.wwtv.tvcenter`, Settings hidden, DPI apps empty. Missing dock packages are skipped.
+
+Use the prebuilt APK when those defaults match this TV and the owner's answers, and ByeByeDPI is not needed.
+Otherwise copy the source and edit `launcher/app/src/main/res/values/config.xml` in the work directory:
+
+```sh
+bash <skill>/scripts/build-install.sh --prepare
+```
 
 - `columns`: dock size; the grid uses the same.
 - `dock_apps`: package names, left to right. Get names from `backup/launchable.txt`.
@@ -29,12 +37,19 @@ Ask Q-L1 and Q-L2. `build-install.sh` copies the source into the work directory 
   `cmd package query-activities --brief -a android.intent.action.VIEW -t vnd.android.cursor.dir/channel`.
 - `hidden_apps`: packages to keep out of the grid.
 - `dpi_apps`: apps that open with the ByeByeDPI bypass on; it is stopped when Home comes back.
-  Empty by default. Set up ByeByeDPI first (`dpi-bypass.md`).
+  Empty by default. Set up ByeByeDPI first (`dpi-bypass.md`). A non-empty list needs a local rebuild.
 
-## 3. Build, install, try it before taking Home
+## 3. Install, try it before taking Home
+
+`build-install.sh` downloads
+`https://github.com/JohnWayneeee/cleantv/releases/latest/download/cleantv-launcher.apk`
+and installs it over ADB. It builds from source when `--from-source` is passed, when the work directory
+`config.xml` differs from the skill default, or when the download fails.
 
 ```sh
 bash <skill>/scripts/build-install.sh --no-home
+# custom config.xml:
+# bash <skill>/scripts/build-install.sh --from-source --no-home
 python <skill>/scripts/tv.py 'am start -n com.cleantv.launcher/.MainActivity'
 python <skill>/scripts/tv.py --screenshot shots/10-launcher.png
 ```
@@ -47,6 +62,8 @@ menu; selecting an HDMI input gives an empty screenshot and `topResumedActivity`
 
 ```sh
 bash <skill>/scripts/build-install.sh
+# custom config.xml:
+# bash <skill>/scripts/build-install.sh --from-source
 ```
 
 It runs `set-home-activity`, presses Home and prints `mFocusedApp`. If that is our launcher, done. Otherwise list
@@ -122,6 +139,6 @@ The black frames before the first one are the process start; skeletons cannot co
 
 - Wallpaper: push a JPG to `/sdcard/Android/data/com.cleantv.launcher/files/wallpaper.jpg`, force-stop the
   launcher, press Home. Darkening: `wallpaper_dim` in config.xml.
-- Dock or order: edit config.xml, run `build-install.sh`.
+- Dock or order: `--prepare` if needed, edit config.xml, run `build-install.sh --from-source`.
 - Wi-Fi name on the pill (Q-L4): needs location. `pm grant com.cleantv.launcher android.permission.ACCESS_FINE_LOCATION`
   and `setting.py put secure location_mode 3`. Without it the pill reads "Wi-Fi".

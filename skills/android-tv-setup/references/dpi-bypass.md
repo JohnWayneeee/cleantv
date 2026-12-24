@@ -46,7 +46,8 @@ io.github.romanvht.byedpi/.activities.ToggleActivity --es strategy '<args>' --ez
 ## 4. Start only with YouTube (launcher)
 
 `ToggleActivity` is exported and takes `only_start` / `only_stop` / `only_update` booleans and a `strategy` string.
-The launcher uses it (config.xml):
+The launcher uses it (config.xml). The published APK leaves `dpi_apps` empty, so set the list in the work
+directory and install with `build-install.sh --from-source`:
 
 ```xml
 <string-array name="dpi_apps">

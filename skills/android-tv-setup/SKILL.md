@@ -13,7 +13,8 @@ with checklist/option UI when available.
 ## Layout
 
 - `scripts/` - helpers, run from the TV's work directory. Python 3, no packages needed.
-- `launcher/` - the launcher source (Java, AndroidX RecyclerView). Copied into each TV's work directory.
+- `launcher/` - the launcher source (Java, AndroidX RecyclerView). The default install uses the prebuilt APK
+  from GitHub Releases; copy the source into the TV's work directory only for a custom `config.xml` or a local rebuild.
 - `references/` - one file per phase, read it when you reach that phase.
 - Work directory per TV: `tvs/<brand-model>/` next to the skill's repo (or the current project).
   It holds `.tv` (one line `IP:5555`), `backup/`, `shots/`, `debloat/`, `launcher/` and the TV's `README.md`.
@@ -32,7 +33,7 @@ Run scripts as `python <skill>/scripts/<name>.py` with the work directory as the
 | `appops.py` | restrict background running for apps, logs for restore |
 | `privacy.py` | list ACR/ad packages and apps holding the mic or camera; block mic and camera; blocking DNS with a proof check; logs for restore |
 | `restore.py` | undo everything: packages, settings, app ops, Home |
-| `build-install.sh` | build the launcher, install, set as Home, print who really holds Home |
+| `build-install.sh` | download the release APK (or build from source), install, set as Home, print who really holds Home |
 | `adb-closed.py` | prove network ADB is closed at the end |
 
 ## Phases
@@ -47,11 +48,11 @@ Run scripts as `python <skill>/scripts/<name>.py` with the work directory as the
    have the owner switch off ACR / viewing information / ad ID in the menu (screenshots), disable proven ACR
    packages, block the mic and camera for vendor apps, turn on blocking DNS (`privacy.py dns on`). Ask Q-R*.
 5. **Performance** - `references/performance.md`. Measure memory first, ask Q-P*, apply, measure again.
-6. **Launcher** - `references/launcher.md`. Ask Q-L*, build, install, take over Home. On Google TV this
-   involves the setup wizard and the Wi-Fi owner: follow the file exactly. Verify the cold-start skeletons per
-   `launcher.md` section 5a. For owners in Russia (timezone/locale)
-   or with slow YouTube, ask Q-B* and set up ByeByeDPI per `references/dpi-bypass.md` before building, so the
-   launcher can start it only while YouTube is open.
+6. **Launcher** - `references/launcher.md`. Ask Q-L*, install the release APK (rebuild from source when
+   `config.xml` must change), take over Home. On Google TV this involves the setup wizard and the Wi-Fi owner:
+   follow the file exactly. Verify the cold-start skeletons per `launcher.md` section 5a. For owners in Russia
+   (timezone/locale) or with slow YouTube, ask Q-B* and set up ByeByeDPI per `references/dpi-bypass.md` before
+   installing, so the launcher can start it only while YouTube is open.
 7. **Picture** - `references/picture.md`. Ask Q-V*, discover the vendor's keys, apply a calibrated profile,
    verify in the TV's own menu.
 8. **Sound** - `references/sound.md`. Ask Q-S*, apply, verify.
