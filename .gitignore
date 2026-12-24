@@ -6,6 +6,7 @@ build/
 .gradle/
 local.properties
 *.apk
+dist/
 
 # Local Claude Code wiring
 .claude/

@@ -42,7 +42,7 @@ Developer options > USB debugging on, and Network/ADB debugging if listed. Keep 
 
 - Git Bash rewrites `/data/local/tmp/...` into `C:/Program Files/Git/data/...`. Set `MSYS_NO_PATHCONV=1`
   for adb commands with device paths, and convert local paths with `cygpath -m`. The Python scripts are not affected.
-- `JAVA_HOME` often points to a JRE without `javac`. `build-install.sh` falls back to Android Studio's `jbr`.
+- `JAVA_HOME` often points to a JRE without `javac`. A local launcher rebuild falls back to Android Studio's `jbr`.
 
 ## IP changes
 

@@ -26,7 +26,7 @@ Write it for the owner, short:
 - How to re-enable one app: `adb shell pm enable <pkg>`.
 - Full rollback: `python <skill>/scripts/restore.py` from the work directory, then `adb uninstall com.cleantv.launcher`.
 - How to change the dock and the wallpaper (launcher.md section 6).
-- Rebuild/install: `bash <skill>/scripts/build-install.sh`.
+- Reinstall: `bash <skill>/scripts/build-install.sh`. After a custom `config.xml`, use `--from-source`.
 
 ## 3. Close network ADB
 
